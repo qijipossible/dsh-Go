@@ -32,9 +32,12 @@ jobs:
           channel: stable
           flutter-version: '3.47.7'
           cache: true
-      - name: Prepare Android build tools
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Set Gradle distribution mirror
         run: |
-          sdkmanager --install 'ndk;28.2.13676358'
           # Use the official Gradle download rather than the upstream CN mirror on this runner.
           sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|' \
             app/android/gradle/wrapper/gradle-wrapper.properties
