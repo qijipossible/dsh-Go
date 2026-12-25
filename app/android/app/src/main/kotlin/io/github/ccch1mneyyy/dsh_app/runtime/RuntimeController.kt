@@ -7,7 +7,6 @@ import io.github.ccch1mneyyy.dsh_app.files.saf.RootMaintenanceActiveException
 import io.github.ccch1mneyyy.dsh_app.files.saf.SafSharePrefs
 import io.github.ccch1mneyyy.dsh_app.performance.PerformancePolicy
 import android.content.Intent
-import android.net.LinkProperties
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -737,7 +736,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                     // The new engine is ready; a later start can retry only the retired payload.
                     log("[dsh-app] completed engine cleanup failed: ${e.message}", "system")
                 }
-                noteDns(GuestSetup.writeResolvConf(app, installer.rootfs), DnsConfigSource.START)
+                noteDns(GuestDns.sync(app, installer.rootfs), DnsConfigSource.START)
                 val storage = pendingPhoneStorage && PhoneStorage.isGranted(app) && PhoneStorage.binds().isNotEmpty()
                 PhoneStorage.syncShortcut(installer.rootfs, storage)
                 // Phone control: bridge up and guest files written before DSH starts; off in safe mode.
@@ -904,15 +903,14 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     }
 
     /** The default network changed: point the guest's resolv.conf at its DNS. */
-    internal fun refreshDns(watch: NetworkAccess.Watch, properties: LinkProperties) {
+    internal fun refreshDns(watch: NetworkAccess.Watch) {
         val gen = runGen
-        val servers = GuestSetup.pickDns(properties.dnsServers)
         worker.execute {
             if (phase == Phase.RUNNING || phase == Phase.STARTING) {
                 // Check ownership where this queued write executes, not only in the callback.
                 // If a stop/start follows this check, its startup DNS write is later on this worker.
                 if (gen != runGen || stopGen >= gen || !networkAccess.isCurrent(watch)) return@execute
-                noteDns(GuestSetup.writeResolvConf(installer.rootfs, servers), DnsConfigSource.NETWORK)
+                noteDns(GuestDns.sync(app, installer.rootfs), DnsConfigSource.NETWORK)
             }
         }
     }

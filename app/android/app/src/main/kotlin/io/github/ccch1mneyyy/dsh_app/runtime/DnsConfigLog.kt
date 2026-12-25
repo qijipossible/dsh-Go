@@ -1,9 +1,9 @@
 package io.github.ccch1mneyyy.dsh_app.runtime
 
-enum class DnsConfigOutcome(val wire: String) { WRITTEN("written"), UNCHANGED("unchanged"), FAILED("failed") }
+enum class DnsConfigOutcome(val wire: String) { WRITTEN("written"), UNCHANGED("unchanged"), SKIPPED("skipped"), FAILED("failed") }
 enum class DnsConfigStage(val wire: String) { NONE("none"), PREPARE("prepare"), READ("read"), WRITE("write"), REPLACE("replace") }
 enum class DnsConfigError(val wire: String) { NONE("none"), IO("io"), SECURITY("security"), NATIVE("native"), OTHER("other") }
-enum class DnsNetworkRead(val wire: String) { PROVIDED("provided"), READ("read"), EMPTY("empty"), FAILED("failed") }
+enum class DnsNetworkRead(val wire: String) { PROVIDED("provided"), READ("read"), UNDERLYING("underlying"), EMPTY("empty"), FAILED("failed") }
 enum class DnsConfigSource(val wire: String) { START("start"), NETWORK("network") }
 
 /** An attempted configuration. A failed write says nothing about the file still in use. */

@@ -190,7 +190,7 @@ class DshService : Service() {
         networkWatch = watch
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) {
-                controller.refreshDns(watch, properties)
+                controller.refreshDns(watch)
             }
 
             // API 29+: the system cut (or restored) this uid's network, e.g. a vendor background policy.
