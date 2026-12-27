@@ -2,7 +2,7 @@ name: PICO test APK
 
 on:
   push:
-    branches: [fix/android-split-vpn-dns]
+    branches: [my]
 
 permissions:
   contents: read
