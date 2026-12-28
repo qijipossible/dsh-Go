@@ -203,6 +203,28 @@ ours() {
   esac
 }
 """);
+    if (_windows) {
+      // Git Bash/MSYS derives /proc start time as "now - elapsed" and can jitter
+      // by ~1000 ms between reads; compare within a small delta so a still-live
+      // instance is not mistaken for a different process. POSIX stays exact.
+      b.writeln(r"""
+ours() {
+  kill -0 "$1" 2>/dev/null || return 1
+  if [ -f "$D/web.st" ]; then
+    A=$(_st "$1") || return 1
+    B=$(cat "$D/web.st" 2>/dev/null) || return 1
+    [ -n "$A" ] && [ -n "$B" ] || return 1
+    D=$((A-B)); [ "${D#-}" -le 2000 ]
+    return $?
+  fi
+  A=$(ps -p "$1" -o args= 2>/dev/null) || return 1
+  case "$A" in
+    *'--host 127.0.0.1 --port 0 --no-open'*) return 0;;
+    *) return 1;;
+  esac
+}
+""");
+    }
     return b.toString();
   }
 
