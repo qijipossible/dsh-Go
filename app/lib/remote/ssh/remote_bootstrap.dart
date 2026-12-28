@@ -214,7 +214,7 @@ ours() {
     A=$(_st "$1") || return 1
     B=$(cat "$D/web.st" 2>/dev/null) || return 1
     [ -n "$A" ] && [ -n "$B" ] || return 1
-    D=$((A-B)); [ "${D#-}" -le 2000 ]
+    delta=$((A-B)); [ "${delta#-}" -le 2000 ]
     return $?
   fi
   A=$(ps -p "$1" -o args= 2>/dev/null) || return 1
